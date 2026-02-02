@@ -1,0 +1,46 @@
+# Binaries
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Dependency directories
+vendor/
+
+# Go workspace file
+go.work
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Config files (with sensitive data)
+configs/config.yaml
+configs/*.local.yaml
+
+# Logs
+logs/
+*.log
+
+# Generated files
+api/protocol/*.pb.go
+api/protocol/*_grpc.pb.go
+
+# Docker
+.dockerignore
+
+# OS
+.DS_Store
+Thumbs.db
+

@@ -1,0 +1,84 @@
+# Push Service 配置文件示例
+# 复制此文件为 config.yaml 并修改相应配置
+
+# Gateway 服务配置
+gateway:
+  # WebSocket 监听地址
+  ws:
+    host: "0.0.0.0"
+    port: 8080
+  
+  # gRPC 监听地址
+  grpc:
+    host: "0.0.0.0"
+    port: 9090
+  
+  # 连接管理器配置
+  conn_manager:
+    bucket_size: 1024  # 必须是 2 的幂次方
+  
+  # WebSocket 配置
+  websocket:
+    write_wait: 10s      # 写入超时
+    pong_wait: 60s       # Pong 等待时间
+    ping_period: 54s     # Ping 周期（pong_wait * 0.9）
+    max_message_size: 512 # 最大消息大小（字节）
+    send_buffer_size: 256 # 发送缓冲区大小
+
+# Logic 服务配置
+logic:
+  # HTTP API 监听地址
+  http:
+    host: "0.0.0.0"
+    port: 8888
+  
+  # 业务配置
+  business:
+    max_retry: 3         # 推送重试次数
+    retry_interval: 1s   # 重试间隔
+
+# Redis 配置（用于会话路由）
+redis:
+  addr: "localhost:6379"
+  password: ""
+  db: 0
+  pool_size: 10
+  min_idle_conns: 5
+
+# 数据库配置（用于离线消息存储）
+database:
+  # MySQL 配置 (可选)
+  mysql:
+    host: "localhost"
+    port: 3306
+    user: "root"
+    password: "password"
+    database: "push_service"
+    max_open_conns: 100
+    max_idle_conns: 10
+  
+  # MongoDB 配置（可选）
+  mongodb:
+    uri: "mongodb://localhost:27017"
+    database: "push_service"
+    max_pool_size: 100
+
+# 日志配置
+log:
+  level: "info"  # debug, info, warn, error
+  format: "json" # json, text
+  output: "stdout" # stdout, file
+  file_path: "./logs/push-service.log"
+
+# 监控配置
+monitor:
+  # Prometheus metrics
+  metrics:
+    enabled: true
+    path: "/metrics"
+  
+  # 健康检查
+  health:
+    enabled: true
+    path: "/health"
+

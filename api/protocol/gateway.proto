@@ -1,0 +1,16 @@
+syntax = "proto3";
+package protocol;
+option go_package = "./protocol";
+
+service GatewayService {
+  // Logic 调用 Gateway 进行推送
+  rpc Push(PushRequest) returns (PushResponse);
+}
+
+message PushRequest {
+  string user_id = 1;
+  bytes  payload = 2;
+}
+message PushResponse {
+  bool success = 1;
+}
