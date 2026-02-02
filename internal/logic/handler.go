@@ -2,36 +2,42 @@ package logic
 
 import (
 	"net/http"
+
+	"github.com/gin-gonic/gin"
 )
 
-// HTTPHandler 专门处理 HTTP 请求
 type HTTPHandler struct {
-	svc *PushService // 持有业务逻辑服务的引用
+	svc *PushService
 }
 
 func NewHTTPHandler(svc *PushService) *HTTPHandler {
 	return &HTTPHandler{svc: svc}
 }
 
-// HandlePush 处理 /api/push 请求
-func (h *HTTPHandler) HandlePush(w http.ResponseWriter, r *http.Request) {
-	// 1. 解析参数 (Transport Layer)
-	// 在真实项目中，这里可能会用 json.Decode 或者 binding 库
-	uid := r.URL.Query().Get("uid")
-	msg := r.URL.Query().Get("msg")
+// 定义请求结构体，利用 Gin 的 tag 能力
+type PushRequest struct {
+	UID string `json:"uid" binding:"required"` // 必填校验
+	Msg string `json:"msg" binding:"required"`
+}
 
-	if uid == "" || msg == "" {
-		http.Error(w, "missing uid or msg", http.StatusBadRequest)
+// HandlePush 改用 gin.Context
+func (h *HTTPHandler) HandlePush(c *gin.Context) {
+	var req PushRequest
+
+	// 1. 自动解析并校验参数
+	// 如果是 GET 请求用 ShouldBindQuery，POST 用 ShouldBindJSON
+	if err := c.ShouldBind(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	// 2. 调用业务逻辑 (Service Layer)
-	err := h.svc.Push(r.Context(), uid, msg)
+	// 2. 调用业务逻辑
+	err := h.svc.Push(c.Request.Context(), req.UID, req.Msg)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	// 3. 返回响应
-	w.Write([]byte("Push request accepted"))
+	// 3. 返回 JSON
+	c.JSON(http.StatusOK, gin.H{"status": "ok"})
 }

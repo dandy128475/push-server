@@ -1,16 +1,22 @@
 package logic
 
-import "net/http"
+import (
+	"github.com/gin-gonic/gin"
+)
 
-// NewRouter 返回一个配置好的路由复用器 (Mux)
-func NewRouter(h *HTTPHandler) http.Handler {
-	// 使用 Go 1.22+ 的新路由特性 (或者用 http.NewServeMux)
-	mux := http.NewServeMux()
+// 返回 http.Handler 接口，这样 main 函数不需要改动太多
+func NewRouter(h *HTTPHandler) *gin.Engine {
+	// 生产环境模式
+	// gin.SetMode(gin.ReleaseMode)
+
+	r := gin.Default() // 自带 Logger 和 Recovery 中间件
 
 	// 注册路由
-	mux.HandleFunc("POST /api/push", h.HandlePush) // 限制只能 POST，更规范
-	// 兼容旧习惯，也可以不写 POST
-	// mux.HandleFunc("/api/push", h.HandlePush)
+	api := r.Group("/api")
+	{
+		api.POST("/push", h.HandlePush)
+		// 未来可以加 api.POST("/broadcast", ...)
+	}
 
-	return mux
+	return r
 }
